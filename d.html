@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Share your details</title>
+<style>
+  :root { --bg: #f6f5fb; --card: #ffffff; --ink: #14121f; --dim: #5d5a70; --accent: #5b3df5; --line: #e4e1f0; --field: #f3f1fb; --ok: #16a34a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e0c18; --card: #191628; --ink: #f3f1fb; --dim: #a9a5bd; --accent: #9d8bff; --line: #2a2640; --field: #221e35; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 460px; margin: 0 auto; padding: 28px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .over { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 6px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+  p.lead { color: var(--dim); margin: 0 0 18px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  textarea { min-height: 72px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .hint { font-size: 12px; color: var(--dim); margin: 4px 0 0; }
+  button, a.btn { display: block; width: 100%; margin-top: 18px; text-align: center; background: var(--accent); color: #fff; font: inherit; font-weight: 700; text-decoration: none; padding: 15px; border: 0; border-radius: 14px; cursor: pointer; }
+  a.alt, button.alt { background: transparent; color: var(--accent); border: 1.5px solid var(--line); margin-top: 10px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; color: var(--dim); }
+  .check input { width: auto; margin-top: 3px; }
+  p.small { font-size: 13px; color: var(--dim); margin: 16px 0 0; }
+  dl { margin: 0; }
+  dt { font-size: 12px; color: var(--dim); margin-top: 10px; }
+  dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
+  .done { color: var(--ok); font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Asked: the form -->
+  <div class="card" id="ask" hidden>
+    <p class="over" id="askOver">A Tenzy request</p>
+    <h1 id="askTitle">Share your details</h1>
+    <p class="lead" id="askLead">Fill in only what you're happy to share. Leave anything blank.</p>
+    <form id="form" autocomplete="on">
+      <label for="name">Your name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="80">
+      <div data-f="birthday">
+        <label>Your birthday</label>
+        <div class="row">
+          <select id="bm" aria-label="Month"><option value="">Month</option></select>
+          <select id="bd" aria-label="Day"><option value="">Day</option></select>
+          <input id="by" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year, optional">
+        </div>
+        <p class="hint">The year is optional.</p>
+      </div>
+      <div data-f="phone"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+      <div data-f="email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="120"></div>
+      <div data-f="address"><label for="address">Address</label><textarea id="address" autocomplete="street-address" maxlength="300"></textarea></div>
+      <div data-f="work">
+        <label for="company">Work</label>
+        <div class="row">
+          <input id="company" autocomplete="organization" placeholder="Company" maxlength="80">
+          <input id="title" autocomplete="organization-title" placeholder="Job title" maxlength="80">
+        </div>
+      </div>
+      <label for="note">Anything else? (optional)</label>
+      <input id="note" maxlength="140" placeholder="e.g. Best to text, not call">
+      <label class="check"><input type="checkbox" id="remember"> Remember my answers on this phone for next time</label>
+      <button type="submit" id="send">Send back</button>
+    </form>
+    <div id="after" hidden>
+      <p class="done" id="thanks">Thank you!</p>
+      <p class="lead" id="afterLead">If the share sheet didn't open, pick how to send it:</p>
+      <a class="btn alt" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn alt" id="sms">Text message</a>
+      <a class="btn alt" id="mail">Email</a>
+      <button class="alt" id="copy" type="button">Copy the link</button>
+    </div>
+    <p class="small">Your details go only into the message you send. They are not uploaded, and this page does not store them anywhere.</p>
+  </div>
+
+  <!-- Replied: what came back -->
+  <div class="card" id="got" hidden>
+    <p class="over">Details shared with you</p>
+    <h1 id="gotTitle">Someone shared their details</h1>
+    <dl id="list"></dl>
+    <a class="btn" id="open" href="#">Save in Tenzy</a>
+    <a class="btn alt" id="vcf" download="contact.vcf">Add to Contacts without Tenzy</a>
+    <p class="small">Tenzy shows you everything first and saves only what you choose. The details are carried inside this link; they weren't uploaded anywhere.</p>
+  </div>
+
+  <div class="card" id="empty" hidden>
+    <h1>This link is empty</h1>
+    <p class="lead">Ask the person who sent it to send it again.</p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  // Everything travels in the part of the address after "#". Browsers never send that part to a website.
+  var PAGE = location.origin + location.pathname;
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function $(id) { return document.getElementById(id); }
+  function pack(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj)), s = "";
+    bytes.forEach(function (b) { s += String.fromCharCode(b); });
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unpack(p) {
+    var b64 = p.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function clean(v, n) { return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : ""; }
+
+  var hash = location.hash.replace(/^#/, ""), mode = hash.slice(0, 2), data = null;
+  try { if (mode === "a=" || mode === "r=") data = unpack(hash.slice(2)); } catch (e) { data = null; }
+  if (!data || typeof data !== "object") { $("empty").hidden = false; return; }
+
+  if (mode === "r=") { showReply(data, hash.slice(2)); return; }
+
+  // ---- The ask ----
+  var from = clean(data.from, 40) || "Your friend";
+  var fields = Array.isArray(data.f) ? data.f : ["birthday", "phone", "email"];
+  var work = data.k === "work";
+  $("ask").hidden = false;
+  $("askOver").textContent = work ? "A work contact request" : "A request from a friend";
+  $("askTitle").textContent = from + " would like your details";
+  $("send").textContent = "Send back to " + from;
+  document.title = from + " would like your details";
+  document.querySelectorAll("[data-f]").forEach(function (d) { d.hidden = fields.indexOf(d.getAttribute("data-f")) < 0; });
+  MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; $("bm").appendChild(o); });
+  for (var d = 1; d <= 31; d++) { var o = document.createElement("option"); o.value = String(d); o.textContent = String(d); $("bd").appendChild(o); }
+  if (data.to) $("name").value = clean(data.to, 80);
+  try {
+    var saved = JSON.parse(localStorage.getItem("tenzy.mydetails") || "null");
+    if (saved) {
+      ["name", "phone", "email", "address", "company", "title"].forEach(function (k) { if (saved[k] && !$(k).value) $(k).value = saved[k]; });
+      if (saved.bm) $("bm").value = saved.bm; if (saved.bd) $("bd").value = saved.bd; if (saved.by) $("by").value = saved.by;
+      $("remember").checked = true;
+    }
+  } catch (e) {}
+
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var r = { v: 1, id: clean(data.id, 24), k: work ? "work" : "personal", name: clean($("name").value, 80) };
+    var bm = $("bm").value, bd = $("bd").value, by = $("by").value.replace(/\D/g, "");
+    if (bm && bd) r.birthday = (by.length === 4 ? by : "") + "-" + ("0" + bm).slice(-2) + "-" + ("0" + bd).slice(-2);
+    ["phone", "email", "address", "company", "title", "note"].forEach(function (k) { var v = clean($(k).value, k === "address" ? 300 : 120); if (v) r[k] = v; });
+    try {
+      if ($("remember").checked) localStorage.setItem("tenzy.mydetails", JSON.stringify({ name: r.name, phone: r.phone, email: r.email, address: r.address, company: r.company, title: r.title, bm: bm, bd: bd, by: by }));
+      else localStorage.removeItem("tenzy.mydetails");
+    } catch (e) {}
+    var link = PAGE + "#r=" + pack(r);
+    var text = "Here are my details" + (r.name ? ", " + r.name : "") + ". Tap to save them: " + link;
+    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+    $("sms").href = "sms:?&body=" + encodeURIComponent(text);
+    $("mail").href = "mailto:?subject=" + encodeURIComponent("My details") + "&body=" + encodeURIComponent(text);
+    $("copy").onclick = function () { navigator.clipboard && navigator.clipboard.writeText(link).then(function () { $("copy").textContent = "Copied"; }); };
+    $("form").hidden = true; $("after").hidden = false;
+    $("thanks").textContent = "Thank you! Send it back to " + from + ".";
+    if (navigator.share) navigator.share({ text: text }).then(function () { $("thanks").textContent = "Sent. Thank you!"; $("afterLead").textContent = "Want to send it another way?"; }).catch(function () {});
+  });
+
+  // ---- The reply ----
+  function showReply(r, packed) {
+    $("got").hidden = false;
+    var name = clean(r.name, 80);
+    $("gotTitle").textContent = name ? name + " shared their details" : "Someone shared their details";
+    function row(label, value) { if (!value) return; var dt = document.createElement("dt"); dt.textContent = label; var dd = document.createElement("dd"); dd.textContent = value; $("list").appendChild(dt); $("list").appendChild(dd); }
+    var b = clean(r.birthday, 10), bt = "";
+    var m = /^(\d{4})?-(\d{2})-(\d{2})$/.exec(b);
+    if (m) bt = MONTHS[+m[2] - 1] + " " + (+m[3]) + (m[1] ? ", " + m[1] : "");
+    row("Birthday", bt); row("Phone", clean(r.phone, 40)); row("Email", clean(r.email, 120)); row("Address", clean(r.address, 300));
+    row("Work", [clean(r.title, 80), clean(r.company, 80)].filter(Boolean).join(", ")); row("Note", clean(r.note, 140));
+    $("open").href = "tenzy://details?d=" + packed;
+    // A vCard for people without Tenzy: their phone's own Contacts opens it.
+    function esc(s) { return String(s).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, function (c) { return "\\" + c; }); }
+    var v = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + esc(name || "New contact")];
+    if (r.phone) v.push("TEL;TYPE=CELL:" + esc(clean(r.phone, 40)));
+    if (r.email) v.push("EMAIL:" + esc(clean(r.email, 120)));
+    if (r.address) v.push("ADR;TYPE=HOME:;;" + esc(clean(r.address, 300)) + ";;;;");
+    if (r.company) v.push("ORG:" + esc(clean(r.company, 80)));
+    if (r.title) v.push("TITLE:" + esc(clean(r.title, 80)));
+    if (m) v.push("BDAY:" + (m[1] || "--") + m[2] + m[3]);
+    v.push("END:VCARD");
+    $("vcf").href = "data:text/vcard;charset=utf-8," + encodeURIComponent(v.join("\r\n"));
+    $("vcf").download = (name || "contact").replace(/[^\w\- ]/g, "") + ".vcf";
+  }
+})();
+</script>
+</body>
+</html>
