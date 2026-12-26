@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Medicine reminders from Tenzy</title>
+<style>
+  :root { --bg: #f6f5fb; --card: #ffffff; --ink: #14121f; --dim: #5d5a70; --accent: #5b3df5; --line: #e4e1f0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e0c18; --card: #191628; --ink: #f3f1fb; --dim: #a9a5bd; --accent: #9d8bff; --line: #2a2640; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .over { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 6px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; text-wrap: balance; }
+  ul { margin: 0 0 18px; padding-left: 20px; } li { margin: 4px 0; } li span { display: block; color: var(--dim); font-size: 14px; }
+  a.store { display: block; text-align: center; border: 1px solid var(--line); color: var(--ink); text-decoration: none; padding: 12px; border-radius: 14px; margin-top: 10px; }
+  a.go { display: block; text-align: center; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; padding: 15px; border-radius: 14px; }
+  p.small { font-size: 13px; color: var(--dim); margin: 16px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <p class="over">Medicine reminders</p>
+    <h1 id="title">Add these medicines to Tenzy</h1>
+    <ul id="list"></ul>
+    <a class="go" id="open" href="#">Open in Tenzy and add them</a>
+    <p class="small">No Tenzy on this phone yet? Get it free, then tap this link again:</p>
+    <a class="store" href="https://apps.apple.com/us/search?term=Tenzy%20toolkit">Get Tenzy on iPhone</a>
+    <a class="store" href="https://play.google.com/store/apps/details?id=com.tenzy.toolkit">Get Tenzy on Android</a>
+    <p class="small">The list is carried inside this link, after the “#”. It was not uploaded anywhere, and this page does not send it anywhere.</p>
+  </div>
+</main>
+<script>
+  // The medicines are the part of the address after "#". Browsers never send that part to a website.
+  (function () {
+    var packed = location.hash.replace(/^#/, "");
+    var open = document.getElementById("open");
+    if (!packed) { document.getElementById("title").textContent = "This link has no medicines in it"; open.style.display = "none"; return; }
+    open.href = "tenzy://meds?d=" + packed;
+    var words = { daily: "Every day", weekdays: "Some days of the week", everyHours: "Every few hours", everyDays: "Every %n days",
+      everyWeeks: "Every %n weeks", everyMonths: "Every %n months", monthDay: "Same date each month", cycle: "Days on, days off",
+      once: "Just once", asNeeded: "When needed" };
+    try {
+      var b64 = packed.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+      var meds = JSON.parse(new TextDecoder().decode(bytes));
+      document.getElementById("title").textContent = meds.length === 1 ? "Add this medicine to Tenzy" : "Add these " + meds.length + " medicines to Tenzy";
+      var ul = document.getElementById("list");
+      meds.slice(0, 40).forEach(function (m) {
+        var li = document.createElement("li"), s = document.createElement("span");
+        li.textContent = String(m.name || "");
+        var w = words[m.pattern] || "", n = m.every || (m.pattern === "everyMonths" || m.pattern === "everyWeeks" ? 1 : 2);
+        s.textContent = [w.replace("%n", n), m.dose || ""].filter(Boolean).join(" · ");
+        li.appendChild(s); ul.appendChild(li);
+      });
+    } catch (e) { /* An unreadable link still gets the Open button; the app checks it properly. */ }
+    // On a phone with Tenzy, go straight to it.
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent)) setTimeout(function () { location.href = open.href; }, 300);
+  })();
+</script>
+</body>
+</html>
