@@ -129,15 +129,25 @@
   $("askTitle").textContent = from + " would like your details";
   $("send").textContent = "Send back to " + from;
   document.title = from + " would like your details";
-  document.querySelectorAll("[data-f]").forEach(function (d) { d.hidden = fields.indexOf(d.getAttribute("data-f")) < 0; });
+  document.querySelectorAll("[data-f]").forEach(function (group) {
+    group.hidden = fields.indexOf(group.dataset.f) < 0;
+    group.querySelectorAll("input, select, textarea").forEach(function (input) {
+      input.disabled = group.hidden;
+    });
+  });
+  function included(id) {
+    var group = $(id).closest("[data-f]");
+    return !group || (!group.hidden && fields.indexOf(group.dataset.f) >= 0);
+  }
   MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; $("bm").appendChild(o); });
   for (var d = 1; d <= 31; d++) { var o = document.createElement("option"); o.value = String(d); o.textContent = String(d); $("bd").appendChild(o); }
   if (data.to) $("name").value = clean(data.to, 80);
   try {
     var saved = JSON.parse(localStorage.getItem("tenzy.mydetails") || "null");
     if (saved) {
-      ["name", "phone", "email", "address", "company", "title"].forEach(function (k) { if (saved[k] && !$(k).value) $(k).value = saved[k]; });
-      if (saved.bm) $("bm").value = saved.bm; if (saved.bd) $("bd").value = saved.bd; if (saved.by) $("by").value = saved.by;
+      ["name", "phone", "email", "address", "company", "title", "bm", "bd", "by"].forEach(function (k) {
+        if (included(k) && saved[k] && !$(k).value) $(k).value = saved[k];
+      });
       $("remember").checked = true;
     }
   } catch (e) {}
@@ -146,11 +156,16 @@
     ev.preventDefault();
     var r = { v: 1, id: clean(data.id, 24), k: work ? "work" : "personal", name: clean($("name").value, 80) };
     var bm = $("bm").value, bd = $("bd").value, by = $("by").value.replace(/\D/g, "");
-    if (bm && bd) r.birthday = (by.length === 4 ? by : "") + "-" + ("0" + bm).slice(-2) + "-" + ("0" + bd).slice(-2);
-    ["phone", "email", "address", "company", "title", "note"].forEach(function (k) { var v = clean($(k).value, k === "address" ? 300 : 120); if (v) r[k] = v; });
+    if (included("bm") && bm && bd) r.birthday = (by.length === 4 ? by : "") + "-" + ("0" + bm).slice(-2) + "-" + ("0" + bd).slice(-2);
+    ["phone", "email", "address", "company", "title", "note"].forEach(function (k) { if (!included(k)) return; var v = clean($(k).value, k === "address" ? 300 : 120); if (v) r[k] = v; });
     try {
-      if ($("remember").checked) localStorage.setItem("tenzy.mydetails", JSON.stringify({ name: r.name, phone: r.phone, email: r.email, address: r.address, company: r.company, title: r.title, bm: bm, bd: bd, by: by }));
-      else localStorage.removeItem("tenzy.mydetails");
+      if ($("remember").checked) {
+        var answers = { name: r.name, phone: r.phone, email: r.email, address: r.address, company: r.company, title: r.title, bm: bm, bd: bd, by: by };
+        Object.keys(answers).forEach(function (k) {
+          if (!included(k)) answers[k] = saved && saved[k];
+        });
+        localStorage.setItem("tenzy.mydetails", JSON.stringify(answers));
+      } else localStorage.removeItem("tenzy.mydetails");
     } catch (e) {}
     var link = PAGE + "#r=" + pack(r);
     var text = "Here are my details" + (r.name ? ", " + r.name : "") + ". Tap to save them: " + link;
